@@ -1,7 +1,7 @@
 from datetime import date, datetime
 
 from sqlalchemy import (Boolean, Date, DateTime, ForeignKey, Numeric, String,
-                        Text, func)
+                        Text, func, true)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -27,6 +27,9 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20))
     affiliation_date: Mapped[date] = mapped_column(Date)
     team_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id"))
+    email_notifications: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=true()
+    )
 
 
 class Category(Base):

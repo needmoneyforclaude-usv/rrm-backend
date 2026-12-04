@@ -74,6 +74,11 @@ class UserOut(BaseModel):
     role: str
     affiliation_date: date
     team_id: int | None
+    email_notifications: bool = True
+
+
+class PreferencesUpdate(BaseModel):
+    email_notifications: bool
 
 
 ROLES = ("MEMBER", "LEAD", "ADMIN")
