@@ -22,7 +22,9 @@ Edit `.env` and set `DATABASE_URL` to your local database (user, password, datab
 
 ## Database
 
-Create the database in pgAdmin or psql, then run:
+Create the database in pgAdmin or psql and run `db\RRM.sql` on it once (Query Tool in pgAdmin, or psql). This creates the tables.
+
+Then apply the migrations:
 
 ```
 python db\migrate.py
