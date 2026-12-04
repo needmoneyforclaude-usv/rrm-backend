@@ -34,3 +34,15 @@ def notify_admins(db: Session, message: str,
         notify_user(db, admin_id, message, reservation_id)
         count += 1
     return count
+
+
+def email_recipients(db: Session, user_ids: list[int]) -> list[str]:
+    """Adresele de email ale utilizatorilor care vor si email
+    (folosit de serviciul de email, NEED-56)."""
+    if not user_ids:
+        return []
+    return list(db.scalars(
+        select(User.email).where(User.id.in_(user_ids),
+                                 User.email_notifications.is_(True))
+        .order_by(User.email)
+    ))
