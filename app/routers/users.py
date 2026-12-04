@@ -5,13 +5,26 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.deps import get_current_user, require_roles
 from app.models import Team, User
-from app.schemas import AdminUserOut, UserOut, UserUpdate
+from app.schemas import (AdminUserOut, PreferencesUpdate, UserOut,
+                         UserUpdate)
 
 router = APIRouter(prefix="/api/users", tags=["Users"])
 
 
 @router.get("/me", response_model=UserOut)
 def get_me(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.put("/me/preferences", response_model=UserOut)
+def update_my_preferences(data: PreferencesUpdate,
+                          user: User = Depends(get_current_user),
+                          db: Session = Depends(get_db)):
+    """Utilizatorul alege daca primeste si email sau doar notificari
+    in aplicatie."""
+    user.email_notifications = data.email_notifications
+    db.commit()
+    db.refresh(user)
     return user
 
 
