@@ -10,7 +10,7 @@ from app.deps import get_current_user, get_optional_user, require_roles
 from app.models import Reservation, Resource, Team, User
 from app.schemas import (CancelIn, QuoteOut, RejectIn, ReservationIn,
                          ReservationOut, SlotOut)
-from app.services.notifications import notify_admins, notify_team, notify_user
+from app.services.notifications import notify_admins, notify_team
 from app.services.pricing import calculate_price
 from app.services.reservations import (ACTIVE_STATUSES, describe,
                                        expire_past_pending, find_conflict,
@@ -134,6 +134,9 @@ def create_reservation(data: ReservationIn,
     team = db.get(Team, user.team_id)
     notify_admins(db, f"Cerere noua de rezervare de la {team.name}: "
                       f"{describe(reservation)}", reservation.id)
+    notify_team(db, team.id,
+                f"{user.name} a trimis o cerere de rezervare: "
+                f"{describe(reservation)}", reservation.id)
     db.commit()
     db.refresh(reservation)
     return reservation
@@ -186,7 +189,7 @@ def approve_reservation(reservation_id: int,
         reservation.end_time, ("PENDING",), exclude_id=reservation.id)
     for other in competing:
         other.status = "REJECTED"
-        notify_user(db, other.user_id,
+        notify_team(db, other.team_id,
                     f"Cerere respinsa: {describe(other)} "
                     "(intervalul a fost aprobat pentru alta echipa)",
                     other.id)
@@ -210,7 +213,7 @@ def reject_reservation(reservation_id: int,
     message = f"Cerere respinsa: {describe(reservation)}"
     if data is not None and data.reason:
         message += f" (motiv: {data.reason.strip()})"
-    notify_user(db, reservation.user_id, message, reservation.id)
+    notify_team(db, reservation.team_id, message, reservation.id)
     db.commit()
     db.refresh(reservation)
     return reservation
@@ -268,19 +271,22 @@ def cancel_reservation(reservation_id: int,
             detail="Rezervarea a inceput deja si nu mai poate fi anulata",
         )
 
-    was_confirmed = reservation.status == "CONFIRMED"
+    was_pending = reservation.status == "PENDING"
     by_admin = user.role == "ADMIN"
     reservation.status = "CANCELLED"
-    if was_confirmed or by_admin:
-        prefix = ("Rezervare anulata de administrator" if by_admin
-                  else "Rezervare anulata")
-        message = f"{prefix}: {describe(reservation)}"
-        if data is not None and data.reason:
-            message += f" (motiv: {data.reason.strip()})"
-        if was_confirmed:
-            notify_team(db, reservation.team_id, message, reservation.id)
-        else:
-            notify_user(db, reservation.user_id, message, reservation.id)
+
+    if by_admin:
+        prefix = ("Cerere anulata de administrator" if was_pending
+                  else "Rezervare anulata de administrator")
+    else:
+        prefix = (f"{user.name} a retras cererea de rezervare" if was_pending
+                  else f"{user.name} a anulat rezervarea")
+    message = f"{prefix}: {describe(reservation)}"
+    if data is not None and data.reason:
+        message += f" (motiv: {data.reason.strip()})"
+    notify_team(db, reservation.team_id, message, reservation.id)
+    if was_pending and not by_admin:
+        notify_admins(db, message, reservation.id)
     db.commit()
     db.refresh(reservation)
     return reservation
