@@ -32,6 +32,18 @@ python db\migrate.py
 
 Migrations are also applied automatically when the server starts.
 
+## Installation without test data
+
+`db\RRM.sql` also inserts test users, teams and resources. For a real installation use `db\RRM_productie.sql` instead: it creates only the tables and the resource categories.
+
+```
+psql -U postgres -d rrm -f db\RRM_productie.sql
+uvicorn app.main:app
+python db\creeaza_admin.py
+```
+
+Start the server once so the migrations are applied, then run `creeaza_admin.py`, which asks for the e-mail, name and password of the first administrator. Users sign up from the app; the administrator then sets their roles.
+
 ## Run
 
 ```
