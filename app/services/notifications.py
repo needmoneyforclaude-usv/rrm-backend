@@ -1,7 +1,8 @@
-from sqlalchemy import select
+from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from app.models import Notification, User
+from app.services.email import send_in_background
 
 MAX_MESSAGE_LENGTH = 255
 
@@ -46,3 +47,17 @@ def email_recipients(db: Session, user_ids: list[int]) -> list[str]:
                                  User.email_notifications.is_(True))
         .order_by(User.email)
     ))
+
+
+def email_team_after_commit(db: Session, team_id: int, subject: str,
+                            body: str) -> None:
+    member_ids = list(db.scalars(select(User.id)
+                                 .where(User.team_id == team_id)))
+    recipients = email_recipients(db, member_ids)
+    if not recipients:
+        return
+
+    def send(_session):
+        send_in_background(recipients, subject, body)
+
+    event.listen(db, "after_commit", send, once=True)

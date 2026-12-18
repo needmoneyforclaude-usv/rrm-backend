@@ -44,6 +44,10 @@ python db\creeaza_admin.py
 
 Start the server once so the migrations are applied, then run `creeaza_admin.py`, which asks for the e-mail, name and password of the first administrator. Users sign up from the app; the administrator then sets their roles.
 
+## Email notifications
+
+Optional. Fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` in `.env` to send emails when a reservation is approved, cancelled or cancelled because of maintenance. Only users who keep email notifications on in their profile get them. With `SMTP_HOST` empty no email is sent.
+
 ## Run
 
 ```

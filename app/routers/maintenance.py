@@ -9,7 +9,8 @@ from app.deps import require_roles
 from app.models import Maintenance, Resource, User
 from app.schemas import (MaintenanceCreated, MaintenanceIn, MaintenanceOut,
                          ReservationOut)
-from app.services.notifications import notify_team
+from app.services.notifications import (email_team_after_commit,
+                                        notify_team)
 from app.services.reservations import (ACTIVE_STATUSES, describe,
                                        overlapping_reservations)
 
@@ -67,10 +68,11 @@ def create_maintenance(resource_id: int, data: MaintenanceIn,
                                         data.end_time, ACTIVE_STATUSES)
     for reservation in affected:
         reservation.status = "CANCELLED"
-        notify_team(db, reservation.team_id,
-                    "Rezervare anulata din cauza mentenantei: "
-                    f"{describe(reservation)}",
-                    reservation.id)
+        message = ("Rezervare anulata din cauza mentenantei: "
+                   f"{describe(reservation)}")
+        notify_team(db, reservation.team_id, message, reservation.id)
+        email_team_after_commit(db, reservation.team_id,
+                                "Rezervare anulata - mentenanta", message)
     db.commit()
     db.refresh(maintenance)
     return MaintenanceCreated(
