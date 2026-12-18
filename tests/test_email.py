@@ -1,4 +1,4 @@
-from app.services import email
+from app.api.services import email_service as email
 
 
 def test_no_smtp_host_sends_nothing(monkeypatch):

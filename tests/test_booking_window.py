@@ -1,7 +1,7 @@
 from datetime import date
 
-from app.services.booking_window import (booking_window_days,
-                                         last_bookable_date)
+from app.api.services.booking_window_service import (booking_window_days,
+                                                    last_bookable_date)
 
 TODAY = date(2026, 12, 18)
 

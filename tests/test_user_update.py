@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pytest
 from pydantic import ValidationError
 
-from app.schemas import UserUpdate
+from app.api.schemas.user_schemas import UserUpdate
 
 
 def test_role_is_normalized_to_uppercase():

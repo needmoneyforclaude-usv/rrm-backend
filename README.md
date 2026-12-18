@@ -48,6 +48,23 @@ Start the server once so the migrations are applied, then run `creeaza_admin.py`
 
 Optional. Fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` in `.env` to send emails when a reservation is approved, cancelled or cancelled because of maintenance. Only users who keep email notifications on in their profile get them. With `SMTP_HOST` empty no email is sent.
 
+## Project structure
+
+```
+app/
+  main.py                 FastAPI app, routers, static files
+  core/                   config (.env), security (JWT, passwords), db/database.py
+  models/                 SQLAlchemy models, one file per table
+  api/
+    dependencies.py       current user, role checks
+    routers/              endpoints, they only call services
+    schemas/              Pydantic request/response models
+    services/             business rules (reservations, pricing, notifications)
+    repositories/         database queries
+db/                       migrations and SQL scripts
+tests/                    pytest
+```
+
 ## Run
 
 ```

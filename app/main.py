@@ -6,8 +6,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.routers import (auth, maintenance, notifications, reservations,
-                         resources, statistics, teams, users)
+from app.api.routers import (auth_router, maintenance_router,
+                             notification_router, reservation_router,
+                             resource_router, statistics_router,
+                             team_router, user_router)
 
 MIGRATE_SCRIPT = Path(__file__).resolve().parent.parent / "db" / "migrate.py"
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -31,15 +33,15 @@ app.add_middleware(
 STATIC_DIR.joinpath("images").mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-app.include_router(auth.router)
-app.include_router(users.router)
-app.include_router(teams.router)
-app.include_router(resources.router)
-app.include_router(reservations.router)
-app.include_router(maintenance.router)
-app.include_router(maintenance.periods_router)
-app.include_router(notifications.router)
-app.include_router(statistics.router)
+app.include_router(auth_router.router)
+app.include_router(user_router.router)
+app.include_router(team_router.router)
+app.include_router(resource_router.router)
+app.include_router(reservation_router.router)
+app.include_router(maintenance_router.router)
+app.include_router(maintenance_router.periods_router)
+app.include_router(notification_router.router)
+app.include_router(statistics_router.router)
 
 
 @app.get("/")
