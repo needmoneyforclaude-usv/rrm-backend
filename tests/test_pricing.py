@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from app.services.pricing import calculate_discount, calculate_price
+from app.api.services.pricing_service import calculate_discount, calculate_price
 
 
 def test_no_discount_under_two_years():

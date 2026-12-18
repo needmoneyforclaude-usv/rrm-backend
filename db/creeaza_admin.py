@@ -14,9 +14,9 @@ from sqlalchemy import select
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.database import SessionLocal  # noqa: E402
+from app.core.db.database import SessionLocal  # noqa: E402
 from app.models import User  # noqa: E402
-from app.security import hash_password  # noqa: E402
+from app.core.security import hash_password  # noqa: E402
 
 MIN_PASSWORD_LENGTH = 6
 

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.schemas import PreferencesUpdate, UserOut
+from app.api.schemas.user_schemas import PreferencesUpdate, UserOut
 
 
 def test_preferences_accept_true_and_false():

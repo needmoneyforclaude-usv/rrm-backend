@@ -5,7 +5,7 @@ from sqlalchemy import text
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.database import engine
+from app.core.db.database import engine
 
 MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 
