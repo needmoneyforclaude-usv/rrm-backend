@@ -12,7 +12,8 @@ from app.schemas import (CancelIn, QuoteOut, RejectIn, ReservationIn,
                          ReservationOut, SlotOut)
 from app.services.booking_window import (booking_window_days,
                                          last_bookable_date)
-from app.services.notifications import notify_admins, notify_team
+from app.services.notifications import (email_team_after_commit,
+                                        notify_admins, notify_team)
 from app.services.pricing import calculate_price
 from app.services.reservations import (ACTIVE_STATUSES, describe,
                                        expire_past_pending, find_conflict,
@@ -198,6 +199,9 @@ def approve_reservation(reservation_id: int,
     notify_team(db, reservation.team_id,
                 f"Rezervare aprobata: {describe(reservation)}",
                 reservation.id)
+    email_team_after_commit(db, reservation.team_id, "Rezervare aprobata",
+                            f"Rezervarea a fost aprobata: "
+                            f"{describe(reservation)}")
 
     competing = overlapping_reservations(
         db, reservation.resource_id, reservation.start_time,
@@ -300,6 +304,9 @@ def cancel_reservation(reservation_id: int,
     if data is not None and data.reason:
         message += f" (motiv: {data.reason.strip()})"
     notify_team(db, reservation.team_id, message, reservation.id)
+    if not was_pending:
+        email_team_after_commit(db, reservation.team_id, "Rezervare anulata",
+                                message)
     if was_pending and not by_admin:
         notify_admins(db, message, reservation.id)
     db.commit()
