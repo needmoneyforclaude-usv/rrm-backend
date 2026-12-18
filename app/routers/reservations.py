@@ -10,6 +10,8 @@ from app.deps import get_current_user, get_optional_user, require_roles
 from app.models import Reservation, Resource, Team, User
 from app.schemas import (CancelIn, QuoteOut, RejectIn, ReservationIn,
                          ReservationOut, SlotOut)
+from app.services.booking_window import (booking_window_days,
+                                         last_bookable_date)
 from app.services.notifications import notify_admins, notify_team
 from app.services.pricing import calculate_price
 from app.services.reservations import (ACTIVE_STATUSES, describe,
@@ -52,6 +54,8 @@ def get_availability(resource_id: int, week: date,
                      if r.status == "PENDING" and team_id is not None
                      and r.team_id == team_id]
     now = datetime.now()
+    last_day = (last_bookable_date(user.affiliation_date, now.date())
+                if user else None)
 
     slots = []
     for day in range(WORK_DAYS):
@@ -69,6 +73,8 @@ def get_availability(resource_id: int, week: date,
                 status = "PAST"
             elif _overlaps(start, end, team_requests):
                 status = "REQUESTED"
+            elif last_day is not None and start.date() > last_day:
+                status = "TOO_FAR"
             else:
                 status = "FREE"
             slots.append(SlotOut(start_time=start, end_time=end,
@@ -84,6 +90,15 @@ def _check_request(db: Session, data: ReservationIn, user: User) -> Resource:
     if data.start_time < datetime.now():
         raise HTTPException(status_code=400,
                             detail="Nu poti rezerva un interval din trecut")
+    today = date.today()
+    last_day = last_bookable_date(user.affiliation_date, today)
+    if data.start_time.date() > last_day:
+        days = booking_window_days(user.affiliation_date, today)
+        raise HTTPException(
+            status_code=400,
+            detail=f"Echipa ta poate rezerva cu cel mult {days} zile inainte "
+                   f"(pana pe {last_day:%d.%m.%Y})",
+        )
     resource = db.get(Resource, data.resource_id)
     if resource is None:
         raise HTTPException(status_code=404, detail="Resursa nu exista")
